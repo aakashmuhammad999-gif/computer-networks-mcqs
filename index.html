@@ -1,1 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer Networks MCQ Test</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f1f5f9; color: #172554; }
+    header { background: #123675; color: #fff; text-align: center; padding: 28px 15px; }
+    header h1 { margin: 0 0 8px; }
+    .container { max-width: 880px; margin: 28px auto; padding: 0 16px; }
+    .card { background: #fff; padding: 24px; margin-bottom: 18px; border-radius: 12px; box-shadow: 0 3px 12px #0001; }
+    .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    button { background: #1764cf; color: #fff; border: 0; padding: 11px 18px; border-radius: 7px; cursor: pointer; font-size: 15px; }
+    button:hover { background: #10499b; }
+    button.secondary { background: #475569; }
+    input { padding: 12px; width: 100%; margin: 10px 0 16px; border: 1px solid #cbd5e1; border-radius: 7px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .timer { font-weight: 700; background: #eff6ff; color: #123675; padding: 8px 12px; border-radius: 8px; }
+    .option { display: block; padding: 10px 12px; margin: 8px 0; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .option:hover { background: #f8fafc; }
+    .hidden { display: none; }
+    .review-item { border-left: 4px solid #cbd5e1; padding: 10px 14px; margin: 10px 0; background: #f8fafc; border-radius: 6px; }
+    .correct { border-left-color: #16a34a; }
+    .wrong { border-left-color: #dc2626; }
+    footer { text-align: center; padding: 20px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Computer Networks MCQ Test</h1>
+    <p>DIT 2nd Year | Online Examination</p>
+  </header>
 
+  <div class="container">
+    <section class="card" id="home">
+      <h2>Welcome to Online Test</h2>
+      <p>Enter your name and select a module to start.</p>
+      <input id="student" placeholder="Enter your name" />
+      <h3>Select Your Module</h3>
+      <div class="modules" id="modules"></div>
+    </section>
+
+    <section class="card hidden" id="exam">
+      <div class="topbar">
+        <h2 id="moduleTitle" style="margin:0;"></h2>
+        <div class="timer" id="timer">30:00</div>
+      </div>
+      <p id="progress"></p>
+      <h3 id="question"></h3>
+      <div id="options"></div>
+      <br />
+      <button class="secondary" onclick="previous()">Previous</button>
+      <button onclick="next()">Next</button>
+      <button onclick="submitTest()">Submit Test</button>
+    </section>
+
+    <section class="card hidden" id="result">
+      <h2>Test Result</h2>
+      <h3 id="score"></h3>
+      <p id="summary"></p>
+      <div id="review"></div>
+      <br />
+      <button onclick="location.reload()">Back to Home</button>
+    </section>
+  </div>
+
+  <footer>Computer Networks Online Examination</footer>
+
+  <script>
+    const modules = [
+      { name: "Module 01 - Basic Technologies", count: 35, minutes: 35 },
+      { name: "Module 02 - Topology", count: 30, minutes: 30 },
+      { name: "Module 03 - Networking Devices", count: 40, minutes: 40 },
+      { name: "Module 04 - Transmission Media", count: 55, minutes: 55 },
+      { name: "Module 05 - Network Models", count: 60, minutes: 60 },
+      { name: "Module 06 - IP Addresses", count: 40, minutes: 40 },
+      { name: "Module 07 - Protocols", count: 25, minutes: 25 },
+      { name: "Module 08 - Practical Networking", count: 15, minutes: 20 }
+    ];
+
+    // Paste original PDF MCQs here. answer is 0=A, 1=B, 2=C, 3=D
+    const questions = {
+      // "Module 01 - Basic Technologies": [
+      //   { question: "Question text?", options: ["Opt A", "Opt B", "Opt C", "Opt D"], answer: 0 }
+      // ]
+    };
+
+    let currentModule = null, current = 0, answers = {}, timerId = null, secondsLeft = 0;
+
+    const moduleBox = document.getElementById("modules");
+    modules.forEach((m) => {
+      const btn = document.createElement("button");
+      btn.innerHTML = `${m.name}<br><small>${m.count} MCQs</small>`;
+      btn.onclick = () => startTest(m);
+      moduleBox.appendChild(btn);
+    });
+
+    function startTest(mod) {
+      if (!document.getElementById("student").value.trim()) {
+        alert("Please enter your name first.");
+        return;
+      }
+      currentModule = mod;
+      current = 0;
+      answers = {};
+      secondsLeft = mod.minutes * 60;
+
+      document.getElementById("home").classList.add("hidden");
+      document.getElementById("exam").classList.remove("hidden");
+      document.getElementById("moduleTitle").textContent = mod.name;
+
+      clearInterval(timerId);
+      updateTimer();
+      timerId = setInterval(() => {
+        secondsLeft--;
+        updateTimer();
+        if (secondsLeft <= 0) {
+          clearInterval(timerId);
+          submitTest(true);
+        }
+      }, 1000);
+
+      showQuestion();
+    }
+
+    function updateTimer() {
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+      const s = String(secondsLeft % 60).padStart(2, "0");
+      document.getElementById("timer").textContent = `${m}:${s}`;
+    }
+
+    function showQuestion() {
+      const list = questions[currentModule.name] || [];
+      if (!list.length) {
+        document.getElementById("progress").textContent = "No MCQs added for this module yet.";
+        document.getElementById("question").textContent = "Add your PDF questions to the questions object in index.html.";
+        document.getElementById("options").innerHTML = "";
+        return;
+      }
+      const q = list[current];
+      document.getElementById("progress").textContent = `Question ${current + 1} of ${list.length}`;
+      document.getElementById("question").textContent = q.question;
+      document.getElementById("options").innerHTML = q.options.map((opt, i) => `
+        <label class="option">
+          <input type="radio" name="answer" value="${i}" ${answers[current] === i ? "checked" : ""} />
+          <strong>${String.fromCharCode(65 + i)}.</strong> ${opt}
+        </label>
+      `).join("");
+
+      document.querySelectorAll('input[name="answer"]').forEach((input) => {
+        input.onchange = () => { answers[current] = Number(input.value); };
+      });
+    }
+
+    function next() {
+      const list = questions[currentModule.name] || [];
+      if (current < list.length - 1) { current++; showQuestion(); }
+    }
+
+    function previous() {
+      if (current > 0) { current--; showQuestion(); }
+    }
+
+    function submitTest(auto = false) {
+      const list = questions[currentModule.name] || [];
+      if (!list.length) return alert("Questions have not been added yet.");
+      if (!auto && !confirm("Are you sure you want to submit?")) return;
+
+      clearInterval(timerId);
+      let correct = 0;
+      const reviewHtml = list.map((q, i) => {
+        const userAns = answers[i];
+        const isCorrect = userAns === q.answer;
+        if (isCorrect) correct++;
+        return `
+          <div class="review-item ${isCorrect ? "correct" : "wrong"}">
+            <strong>Q${i + 1}:</strong> ${q.question}<br />
+            Your answer: ${userAns !== undefined ? String.fromCharCode(65 + userAns) + ". " + q.options[userAns] : "Not answered"}<br />
+            Correct answer: ${String.fromCharCode(65 + q.answer)}. ${q.options[q.answer]}
+          </div>
+        `;
+      }).join("");
+
+      const wrong = list.length - correct;
+      const pct = ((correct / list.length) * 100).toFixed(2);
+      const student = document.getElementById("student").value.trim();
+
+      document.getElementById("exam").classList.add("hidden");
+      document.getElementById("result").classList.remove("hidden");
+      document.getElementById("score").textContent = `${student}: ${correct} / ${list.length} (${pct}%)`;
+      document.getElementById("summary").textContent = `Correct: ${correct} | Wrong / Unanswered: ${wrong}`;
+      document.getElementById("review").innerHTML = reviewHtml;
+    }
+  </script>
+</body>
+</html>
